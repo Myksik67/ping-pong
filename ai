@@ -1,0 +1,81 @@
+import turtle
+import time
+
+# 1. Настройка экрана
+window = turtle.Screen()
+window.title("Ping Pong by Python")
+window.bgcolor("black")
+window.setup(width=800, height=600)
+window.tracer(0) # Отключаем обновление экрана для плавной анимации
+
+# 2. Создание ракеток (используем turtle.Shape)
+paddle_a = turtle.Turtle()
+paddle_a.speed(0) # Максимальная скорость
+paddle_a.shape("square")
+paddle_a.color("white")
+paddle_a.shapesize(stretch_wid=5, stretch_len=1)
+paddle_a.penup()
+paddle_a.goto(-350, 0)
+
+paddle_b = turtle.Turtle()
+paddle_b.speed(0)
+paddle_b.shape("square")
+paddle_b.color("white")
+paddle_b.shapesize(stretch_wid=5, stretch_len=1)
+paddle_b.penup()
+paddle_b.goto(350, 0)
+
+# 3. Создание мяча
+ball = turtle.Turtle()
+ball.speed(0)
+ball.shape("circle")
+ball.color("red")
+ball.penup()
+ball.goto(0, 0)
+ball.dx = 2 # Изменение по X
+ball.dy = 2 # Изменение по Y
+
+# 4. Функции движения
+def paddle_a_up():
+    y = paddle_a.ycor()
+    if y < 250: # Проверка границы
+        y += 20
+        paddle_a.sety(y)
+
+def paddle_a_down():
+    y = paddle_a.ycor()
+    if y > -250: # Проверка границы
+        y -= 20
+        paddle_a.sety(y)
+
+# 5. Привязка к клавиатуре
+window.listen() # Начинаем слушать клавиатуру
+window.onkeypress(paddle_a_up, "w") # Движение вверх (клавиша W)
+window.onkeypress(paddle_a_down, "s") # Движение вниз (клавиша S)
+# Можно добавить управление для paddle_b (стрелки)
+
+# 6. Основной игровой цикл
+while True:
+    window.update() # Обновляем экран
+
+    # Движение мяча
+    ball.setx(ball.xcor() + ball.dx)
+    ball.sety(ball.ycor() + ball.dy)
+
+    # Проверка столкновения с границами
+    if ball.ycor() > 290 or ball.ycor() < -290: # Верх и низ
+        ball.dy *= -1 # Инвертируем Y
+    
+    # Проверка столкновения с ракетками
+    if (ball.xcor() > 340 and ball.xcor() < 350 and ball.ycor() < paddle_b.ycor() + 50 and ball.ycor() > paddle_b.ycor() - 50) or \
+       (ball.xcor() < -340 and ball.xcor() > -350 and ball.ycor() < paddle_a.ycor() + 50 and ball.ycor() > paddle_a.ycor() - 50):
+        ball.dx *= -1 # Инвертируем X
+        # Можно добавить ускорение мяча здесь
+    
+    # Проверка выхода мяча за пределы (голы)
+    if ball.xcor() > 390: # Гол для левого игрока
+        ball.goto(0, 0)
+        ball.dx *= -1
+        # Добавить очки левому игроку
+    
+    if ball.xcor() < -390: # Гол для правого игрока
